@@ -13,18 +13,13 @@ Every change, however small, follows this path:
 3. `npm test` green **before** committing.
 4. Explicit `git add <file>`. **Never `git commit -am`**: it stages every
    tracked modified file, not just the one you touched.
-5. `gh pr create --fill`, then `gh pr merge --auto --squash` unless the
-   change is an exception (below).
+5. `gh pr create --fill`, then `gh pr merge --auto --squash`.
 
-**Auto-merge and its exceptions.** With `--auto`, GitHub merges the PR as soon
-as `test` and `guard / check` pass, and merging is deploying. These still wait
-for the owner: schema migrations or changes to stored data (`server/db.js`,
-write paths, the import scripts), auth and sessions, and removing features.
-The `guard` check enforces it: it fails when a PR touches those paths, the CI
-(`.github/`), or deletes app files, until the owner adds the `ok-miguel`
-label. **An agent never adds or removes that label**, and never edits
-`guard.yml` to get around it. For an exception, open the PR, say in the
-description what needs review and why, and do not enable `--auto` if in doubt.
+**Auto-merge.** With `--auto`, GitHub merges the PR as soon as `test` passes,
+and merging is deploying. Nothing waits for the owner (28-11-2026): tests are
+the only safety net, so every behaviour change brings its own. If a change
+touches stored data (`server/db.js`, write paths, the import scripts), first
+check that last night's restic backup exists and say so in the PR.
 
 Chain shell commands with `&&`. Bash does not stop when a line fails, and a
 failed `git switch -c` followed by unchained commands has already caused work
@@ -50,7 +45,7 @@ in about two minutes at `https://open-tabs.miguelplanas.dev` (home network and
 tailnet only). This is why tests are the only safety net.
 
 CI (`.github/workflows/ci.yml`) runs `test` on pull requests and on pushes to
-`main`; the ruleset requires it and `guard / check` to pass before a merge.
+`main`; the ruleset requires it to pass before a merge.
 On pushes to `main` only, the `deploy` job calls the shared workflow in
 `miguelplanas/ci`, which every app uses, so fix deploy logic there, not here.
 
